@@ -61,7 +61,8 @@ describe("installBundle validateCost", () => {
     ).rejects.toThrow("stop");
 
     expect(seen[0].chunked).toBe(true);
-    expect(seen[0].chunkCount).toBeGreaterThan(0);
+    const compressedSize = new TextEncoder().encode(validBundleJson).byteLength;
+    expect(seen[0].chunkCount).toBe(Math.ceil(compressedSize / 10));
     expect(params.signAndBroadcast).not.toHaveBeenCalled();
   });
 
@@ -76,6 +77,11 @@ describe("installBundle validateCost", () => {
     await installBundle({ ...params, validateCost });
 
     expect(validateCost).toHaveBeenCalledTimes(1);
+    expect(validateCost).toHaveBeenCalledWith({
+      compressedSize: expect.any(Number),
+      chunked: false,
+      chunkCount: undefined,
+    });
     expect(params.signAndBroadcast).toHaveBeenCalledTimes(1);
   });
 });

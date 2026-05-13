@@ -156,19 +156,27 @@ const Agoric = () => {
           );
         }
         const bundleCost = calculateBundleCost(costPerByte, compressedSize);
-        if (hasSufficientBalance(bundleCost, balances) !== false) return;
-        const [required, denom] = bundleCost!;
-        const available = Number(
-          selectCoinBalance(accountBalances, denom)?.amount ?? 0,
-        );
+        if (!bundleCost) return;
+        if (hasSufficientBalance(bundleCost, balances)) return;
+        const [required, denom] = bundleCost;
         const [scaledRequired, scaledDenom] = scaleToDenomBase([
           required,
           denom,
         ]);
-        const [scaledAvailable] = scaleToDenomBase([available, denom]);
         const txContext = chunked
           ? ` This bundle would ship in ${(chunkCount ?? 0) + 1} transactions.`
           : "";
+        const balanceCoin = selectCoinBalance(accountBalances, denom);
+        if (balanceCoin === undefined) {
+          throw Object.assign(
+            new Error(
+              `No ${scaledDenom} balance found in wallet. Required: ${scaledRequired} ${scaledDenom}.${txContext}`,
+            ),
+            { autoCloseToast: 3000 },
+          );
+        }
+        const available = Number(balanceCoin.amount ?? 0);
+        const [scaledAvailable] = scaleToDenomBase([available, denom]);
         throw Object.assign(
           new Error(
             `Insufficient funds. ${scaledRequired} ${scaledDenom} required, only ${scaledAvailable} ${scaledDenom} available.${txContext}`,

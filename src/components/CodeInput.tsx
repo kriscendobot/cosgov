@@ -28,7 +28,6 @@ interface FileState {
 
 export interface CodeInputMethods {
   reset: () => void;
-  getBundleCost?: () => [amount: number, denom: string] | null;
 }
 
 const CodeInput = forwardRef<CodeInputMethods, CodeInputProps>(
@@ -69,7 +68,6 @@ const CodeInput = forwardRef<CodeInputMethods, CodeInputProps>(
       reset: () => {
         setState({});
       },
-      getBundleCost: () => bundleCost,
     }));
 
     const bundleCost = useMemo(
